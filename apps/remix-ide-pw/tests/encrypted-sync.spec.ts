@@ -44,10 +44,16 @@ test('Deploy & Run utility modules start collapsed and can be expanded independe
 
 test('D13: encrypted sync unlocks, queues ciphertext, downloads and survives reload', { tag: '@gate' }, async ({ page }) => {
   await page.goto('/')
-  // Let first-run workspace creation finish before reloading this fresh context.
-  await page.locator('[data-id="landingWorkspaceStatus"]').waitFor()
+  const expectDefaultWorkspace = async () => {
+    await expect(page.locator('[data-id="landingWorkspaceStatus"]')).toContainText('default_workspace')
+    await expect(page.locator('#workspacesSelect')).toHaveValue('default_workspace')
+    await expect.poll(() => readSavedFile(page, 'contracts/1_Storage.sol')).toContain('pragma solidity')
+  }
+  await expectDefaultWorkspace()
+  await page.evaluate(() => (window as any).tronideWorkspaceStorage.whenIdle())
   await page.evaluate(() => localStorage.removeItem('tronide.encrypted-sync.outbox.v1'))
   await page.reload()
+  await expectDefaultWorkspace()
   await dismissWelcomeModal(page)
   await page.locator('#icon-panel div[plugin="udapp"]').click()
 

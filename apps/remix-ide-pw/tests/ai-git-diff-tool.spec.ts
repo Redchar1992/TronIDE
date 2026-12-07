@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test'
-import { dismissWelcomeModal } from './helpers'
+import { dismissWelcomeModal, ensureFilePanel, getEditorText, readSavedFile } from './helpers'
 import { publicExpressionFiles, privateFallbackFiles, privateUnquotedFiles } from './fixtures/qa197220-boundaries'
 
 // git_diff: line-level working-tree-vs-HEAD diff through dGitProvider
@@ -20,19 +20,16 @@ async function openGitPanel (page: Page) {
   await page.locator('#icon-panel div[plugin="gitPanel"]').click()
   await page.locator('[data-id="gitPanel"]').waitFor({ state: 'visible', timeout: 15_000 })
 }
-async function editStorage (page: Page, marker: string) {
-  await page.locator('#icon-panel div[plugin="filePanel"]').click()
-  const f = page.locator('[data-id="treeViewLitreeViewItemcontracts/1_Storage.sol"]')
-  if (!await f.isVisible()) await page.locator('[data-id="treeViewLitreeViewItemcontracts"]').click()
-  await f.click()
-  await page.locator('#input').waitFor({ timeout: 10_000 })
+async function editDiffFixture (page: Page, marker: string) {
+  await ensureFilePanel(page)
+  await page.locator('[data-id="treeViewLitreeViewItemdiff-fixture.txt"]').click()
+  await expect.poll(() => getEditorText(page)).toContain('fixture baseline')
   await page.evaluate((m) => {
     const el = document.getElementById('input') as any
     el.editor.session.setValue(el.editor.session.getValue() + `\n// ${m}\n`)
   }, marker)
-  await page.waitForTimeout(600)
   await page.keyboard.press('Control+S')
-  await page.waitForTimeout(1_000)
+  await expect.poll(() => readSavedFile(page, 'diff-fixture.txt')).toContain(marker)
 }
 async function setKeyAndGateway (page: Page) {
   await page.locator('[data-id="aiBaseUrlInput"]').fill(GW)
@@ -78,27 +75,33 @@ test.describe('AI git_diff tool', () => {
 
     const cap = await mockToolSequence(page, [
       { name: 'git_diff', input: {} },
-      { name: 'git_diff', input: { path: 'contracts/2_Owner.sol' } }
+      { name: 'git_diff', input: { path: 'unchanged.txt' } }
     ], 'DIFF-DONE')
 
     await openHome(page)
+    // Plain text keeps unrelated Solidity build artifacts out of the all-files diff.
+    await ensureFilePanel(page)
+    for (const name of ['diff-fixture.txt', 'unchanged.txt']) {
+      await page.locator('[data-id="fileExplorerFileUpload"]').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('fixture baseline\n') })
+      await expect.poll(() => readSavedFile(page, name)).toBe('fixture baseline\n')
+    }
     await openGitPanel(page)
     // fresh workspace: init the repo if the affordance is shown
     const initBtn = page.locator('[data-id="gitInit"]')
-    if (await initBtn.isVisible()) { await initBtn.click(); await page.waitForTimeout(1_500) }
+    if (await initBtn.isVisible()) await initBtn.click()
     await expect(page.locator('[data-id="gitBranchSelect"]')).toBeVisible({ timeout: 15_000 })
 
     // baseline commit (stage the default samples + a marker)
-    await editStorage(page, 'DIFF-BASE')
+    await editDiffFixture(page, 'DIFF-BASE')
     await openGitPanel(page)
     await page.locator('[data-id="gitStageAll"]').click()
-    await page.waitForTimeout(1_000)
+    await expect(page.locator('[data-id="gitUnstageFile"]').first()).toBeVisible()
     await page.locator('[data-id="gitCommitMessage"]').fill('base commit')
     await page.locator('[data-id="gitCommit"]').click()
     await expect(page.locator('[data-id="gitLogEntry"]').filter({ hasText: 'base commit' })).toBeVisible({ timeout: 15_000 })
 
     // working-tree change that is NOT committed
-    await editStorage(page, 'DIFF-WORKING-abc123')
+    await editDiffFixture(page, 'DIFF-WORKING-abc123')
 
     await setKeyAndGateway(page)
     await ask(page, 'Show me what changed.')
@@ -107,12 +110,12 @@ test.describe('AI git_diff tool', () => {
     // tool advertised
     expect(cap.toolNames).toContain('git_diff')
     // 1: all-files diff names the changed file and shows the added line as `+`
-    expect(cap.results[0]).toMatch(/diff contracts\/1_Storage\.sol/)
+    expect(cap.results[0]).toMatch(/diff diff-fixture\.txt/)
     expect(cap.results[0]).toMatch(/\+\/\/ DIFF-WORKING-abc123/)
     // it must NOT surface the committed baseline marker as a change
     expect(cap.results[0]).not.toMatch(/\+\/\/ DIFF-BASE/)
     // 2: path scoped to an unchanged file reports a clean result, not an error
-    expect(cap.results[1]).toMatch(/No working-tree changes in contracts\/2_Owner\.sol|Working tree clean/)
+    expect(cap.results[1]).toMatch(/No working-tree changes in unchanged\.txt|Working tree clean/)
 
     expect(pageErrors).toEqual([])
   })

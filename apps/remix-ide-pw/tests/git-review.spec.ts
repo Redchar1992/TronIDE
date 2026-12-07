@@ -53,6 +53,8 @@ test('GIT-01: creating a workspace with an active unsaved editor does not copy i
 })
 
 test('GIT-02/05/07: nested generated files stay out; review staged and unstaged bytes; unstage all preserves edits', { tag: '@gate' }, async ({ page }) => {
+  const diffDialog = page.getByRole('dialog').filter({ has: page.locator('[data-id="gitDiffPreview"]') })
+  const close = diffDialog.getByRole('button', { name: 'Close', exact: true })
   await openGit(page)
   await seed(page, { 'review.txt': 'base\n', 'contracts/artifacts/Storage.json': '{}', 'contracts/artifacts/Storage_metadata.json': '{}', 'src/artifacts.sol': 'source' })
   await commit(page, 'review baseline')
@@ -68,11 +70,15 @@ test('GIT-02/05/07: nested generated files stay out; review staged and unstaged 
   await expect(page.locator('[data-id="gitDiffPreview"]')).toContainText('-base')
   await expect(page.locator('[data-id="gitDiffPreview"]')).toContainText('+staged')
   await expect(page.locator('[data-id="gitDiffPreview"]')).not.toContainText('+working')
-  await page.locator('#modal-footer-ok').click()
+  await close.click()
+  await expect(diffDialog).toBeHidden()
   await row(page, 'review.txt').locator('[data-id="gitReviewFile"]').click()
   await expect(page.locator('[data-id="gitDiffPreview"]')).toContainText('-staged')
   await expect(page.locator('[data-id="gitDiffPreview"]')).toContainText('+working')
-  await page.locator('#modal-footer-ok').click()
+  // A second immediate pointer click is intentionally ignored during dialog handoff.
+  // Activate the visible Close button with a distinct native keyboard gesture.
+  await close.press('Enter')
+  await expect(diffDialog).toBeHidden()
   await page.locator('[data-id="gitUnstageAll"]').click()
   await expect(page.locator('[data-id="gitUnstageFile"]')).toHaveCount(0)
   await row(page, 'review.txt').locator('[data-id="gitReviewFile"]').click()
