@@ -120,6 +120,11 @@ for (const format of ['commonjs', 'esm']) {
   })
 }
 for (const [entry, load] of entries) {
+  test(`private glob ${entry} anchors absolute exclusions to the chosen root`, async t => {
+    const glob = await load(); const { dir, files } = fixture(t)
+    const actual = glob.globSync('**/*.txt', { cwd: dir, root: dir, ignore: ['/d0/**'] })
+    assert.deepEqual(actual.sort(), files.filter(file => file.split(path.sep)[0] !== 'd0'))
+  })
   if (entry.startsWith('13 ')) {
     test(`private glob ${entry} applies the caller's brace limit to ignores`, async t => {
       const glob = await load()
@@ -183,7 +188,7 @@ test('private glob copies retain exact source provenance and reviewed classifica
   assert.equal(result.filter(row => row.disposition === 'backported').length, 3)
   assert.deepEqual(result.map(row => row.advisories), [
     [], [], ['GHSA-g3hv-75wg-m249', 'GHSA-c859-jr93-m5j4'],
-    ['GHSA-3g3m-2fjr-6pw4'], ['GHSA-3g3m-2fjr-6pw4', 'GHSA-qxr8-q827-836c']
+    ['GHSA-3g3m-2fjr-6pw4', 'GHSA-c6wh-w8c3-cv3g'], ['GHSA-3g3m-2fjr-6pw4', 'GHSA-qxr8-q827-836c', 'GHSA-c6wh-w8c3-cv3g']
   ])
   const missing = records.map(record => record.folder === 'glob13-patched' ? { ...record, advisoryReviews: [] } : record)
   assert.throws(() => classify({ glob: [current.glob[0]] }, missing), /Missing review for affected version/)
@@ -231,4 +236,42 @@ test('private dependency copies preserve installed coverage filtering and glob C
   const cli = path.join(directory('glob10-patched'), 'dist/esm/bin.mjs')
   const output = execFileSync(process.execPath, [cli, '--cwd', dir, '**/*.txt'], { encoding: 'utf8', timeout: 5000 })
   assert.deepEqual(output.trim().split('\n').sort(), files)
+})
+
+test('installed legacy tools retain callback, sync and streamed file selection', async t => {
+  const { dir, files } = fixture(t)
+  const tapeRequire = Module.createRequire(require.resolve('tape/package.json'))
+  const glob = tapeRequire('glob')
+  const pattern = '**/*.txt'
+  const options = { cwd: dir, nodir: true, ignore: ['d0/**'] }
+  const wanted = files.filter(file => file.split(path.sep)[0] !== 'd0')
+  assert.deepEqual(glob.sync(pattern, options).sort(), wanted)
+  const matches = await new Promise((resolve, reject) => {
+    glob(pattern, options, (error, result) => error ? reject(error) : resolve(result))
+  })
+  assert.deepEqual(matches.sort(), wanted)
+  assert.equal(glob.hasMagic('d{0,1}/x.txt'), true)
+
+  const gulp = require('gulp')
+  const streamed = await new Promise((resolve, reject) => {
+    const names = []
+    gulp.src([pattern, '!d0/**'], { cwd: dir, read: false })
+      .on('data', file => names.push(file.relative))
+      .on('error', reject).on('end', () => resolve(names))
+  })
+  assert.deepEqual(streamed.sort(), wanted)
+})
+
+test('the linter resolved by remix-tabs still enforces directory exclusions', t => {
+  const { dir } = fixture(t)
+  for (const name of ['a.js', 'd0/skip.js']) fs.writeFileSync(path.join(dir, name), 'var example = 1\n')
+  fs.writeFileSync(path.join(dir, '.eslintignore'), 'd0/\n')
+  const tabs = Module.createRequire(require.resolve('remix-tabs/package.json'))
+  const standard = Module.createRequire(tabs.resolve('standard/package.json'))
+  const { ESLint } = standard('eslint')
+  const lint = new ESLint({ cwd: dir, useEslintrc: false, overrideConfig: { rules: { semi: ['error', 'always'] } } })
+  return lint.lintFiles('**/*.js').then(results => {
+    assert.deepEqual(results.map(f => path.relative(dir, f.filePath)), ['a.js'])
+    assert.equal(results[0].messages[0].ruleId, 'semi')
+  })
 })

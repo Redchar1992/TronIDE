@@ -19,8 +19,8 @@
   "files": {
     "LICENSE.md": "a49c9ba464796f65b59fca3f1e6ca40912df1e859f575383223f7ec6c5baae09",
     "README.md": "5f321b257e33017370ee9b826400a9a356330eb0b15359743eff0b4e30fdbcc2",
-    "package.json": "fead490f3fa2324acfb26b53d98897cf6dd7f36e36d847b39ce20c3ac556c1fd",
-    "dist/esm/walker.js": "3c773c248806f8102e6be2bc8c4ce39f134b6aefc9f9ca08c06ff8dab1791fe7",
+    "package.json": "744a7724944709a1c4140e1a9908eff55dd0067c5859fd08ab0e53c740b62aa5",
+    "dist/esm/walker.js": "f3358afaeb596629282de7a17d0c024f59737bf572cda7d021a31813992f458e",
     "dist/esm/pattern.d.ts.map": "ab185efe8347e25a51404992169cbb8fc95fc2dbd1a9180a06cebb0ae2ca8f0d",
     "dist/esm/has-magic.d.ts.map": "7730e1afa8670895c9b9fd3dfa76fbd2a4011de2d1a8aa0f07f8db863c56e560",
     "dist/esm/glob.d.ts.map": "835b95d8aa4a689ec9720243ec150d35483347f4063bf3dece62b3e39fb8e126",
@@ -37,16 +37,16 @@
     "dist/esm/pattern.d.ts": "d24b4b0326495a6afe97b5c692f875ace215e93e979d2ee9ffe202092b52076f",
     "dist/esm/index.js.map": "24518c4693eb6bdf52442928d62261133a6213df4a02fe3724180a51f8d8d327",
     "dist/esm/glob.d.ts": "6871f200b0b9f9540ca75d38100164de7cbeeff71cfc5797a7dd406980817a8e",
-    "dist/esm/ignore.js": "98233bf62d69b2eb9ae81706f850491446c8cc2778de7b8ede3f6758977f33e6",
+    "dist/esm/ignore.js": "4f3fb1ca3ed8a6560b32466b75a4bdc42b32fa553872e5431f346a046589bf1b",
     "dist/esm/walker.d.ts": "14cfc968791032690412f62abac88dbefd97c707edbad98a083280c6d4dac9e5",
     "dist/esm/index.d.ts": "b0287d4e1952363942bc3925344293dda6411afc2791c5421b20df03353751bb",
     "dist/esm/glob.js": "bd01ce3815a4745b5a357936f8d82a01d3275deb22b093de3ce4b41e8e46d676",
     "dist/esm/processor.js.map": "39f870144b7b53afeee209ddeeb181008f8782bd61ceb46ff86a9aa2c213de01",
-    "dist/esm/index.min.js": "ede4e9956b69952f301e46ed8d233b27a6a177eddd4504c1ececa97e8b33f458",
+    "dist/esm/index.min.js": "1f43e1c61984396bad86faebb954586cfc97ec9e3d4fe7b7775cc6a1e6949c83",
     "dist/esm/has-magic.d.ts": "4dc19c0c00dc6aecbc60ccbde00e5c6302197593bb47cd481294d3f78a386b93",
     "dist/esm/index.d.ts.map": "c16e4f243248271fcd0665782cace03944b5131e0d8fdbc00753f4c3e2c16af6",
     "dist/esm/processor.d.ts.map": "0c9435d91446dd471239e1a66c863336bcf3295dd1f6227c7c20d1ad6df60585",
-    "dist/commonjs/walker.js": "00ac118719a0211ddb048256da5b65e87fbf896da03be1f6113be1c7c4940db5",
+    "dist/commonjs/walker.js": "acf3cd0a1fa9689f939b76d86520ddfcb2e65948a52a6e11df275de3a2d05382",
     "dist/commonjs/pattern.d.ts.map": "ab185efe8347e25a51404992169cbb8fc95fc2dbd1a9180a06cebb0ae2ca8f0d",
     "dist/commonjs/has-magic.d.ts.map": "7730e1afa8670895c9b9fd3dfa76fbd2a4011de2d1a8aa0f07f8db863c56e560",
     "dist/commonjs/glob.d.ts.map": "835b95d8aa4a689ec9720243ec150d35483347f4063bf3dece62b3e39fb8e126",
@@ -63,12 +63,12 @@
     "dist/commonjs/pattern.d.ts": "d24b4b0326495a6afe97b5c692f875ace215e93e979d2ee9ffe202092b52076f",
     "dist/commonjs/index.js.map": "518d7736a20b431027eb98876d2e733c17cafa8992a2712e1f33a4c9430da0bf",
     "dist/commonjs/glob.d.ts": "6871f200b0b9f9540ca75d38100164de7cbeeff71cfc5797a7dd406980817a8e",
-    "dist/commonjs/ignore.js": "4f8683451600b6ec62935c504867a2ecb4c95c7924248d3585e1527d660e705e",
+    "dist/commonjs/ignore.js": "ba761fa63ce854715a73028be29b8b15e42cb0f3112f6032909d1063e9c85ec8",
     "dist/commonjs/walker.d.ts": "14cfc968791032690412f62abac88dbefd97c707edbad98a083280c6d4dac9e5",
     "dist/commonjs/index.d.ts": "b0287d4e1952363942bc3925344293dda6411afc2791c5421b20df03353751bb",
     "dist/commonjs/glob.js": "3c707e4e8f27c17247412789ddbea9f70fbbcc1570f5dd79e25037ebe6e4404f",
     "dist/commonjs/processor.js.map": "cd35e1c0daa95f56095caef934b92f900a93afc90b3604635427444e0fc5d027",
-    "dist/commonjs/index.min.js": "63cde6ce3450d31709ec52ff143e76284ec17364bf35680a65bd602992fa8bd5",
+    "dist/commonjs/index.min.js": "95265c5d02745418d77151ee45aa7c6cc19d9aeb336a80ccbda5b07cbbd53a16",
     "dist/commonjs/has-magic.d.ts": "4dc19c0c00dc6aecbc60ccbde00e5c6302197593bb47cd481294d3f78a386b93",
     "dist/commonjs/index.d.ts.map": "c16e4f243248271fcd0665782cace03944b5131e0d8fdbc00753f4c3e2c16af6",
     "dist/commonjs/processor.d.ts.map": "0c9435d91446dd471239e1a66c863336bcf3295dd1f6227c7c20d1ad6df60585"
@@ -87,6 +87,13 @@
       "title": "Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`",
       "severity": "moderate",
       "vulnerable_versions": ">=13.0.5 <=14.0.5"
+    },
+    {
+      "id": 1251594,
+      "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+      "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+      "severity": "moderate",
+      "vulnerable_versions": "<=14.0.5"
     }
   ]
 }

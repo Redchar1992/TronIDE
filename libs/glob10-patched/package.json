@@ -49,6 +49,7 @@
     "endOfLine": "lf"
   },
   "dependencies": {
+    "glob": "14.0.6",
     "foreground-child": "^3.1.0",
     "jackspeak": "^3.1.2",
     "minimatch": "^9.0.4",

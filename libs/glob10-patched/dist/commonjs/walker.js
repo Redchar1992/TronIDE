@@ -10,8 +10,8 @@ exports.GlobStream = exports.GlobWalker = exports.GlobUtil = void 0;
 const minipass_1 = require("minipass");
 const ignore_js_1 = require("./ignore.js");
 const processor_js_1 = require("./processor.js");
-const makeIgnore = (ignore, opts) => typeof ignore === 'string' ? new ignore_js_1.Ignore([ignore], opts)
-    : Array.isArray(ignore) ? new ignore_js_1.Ignore(ignore, opts)
+const makeIgnore = (ignore, opts, cwd) => typeof ignore === 'string' ? new ignore_js_1.Ignore([ignore], opts, cwd)
+    : Array.isArray(ignore) ? new ignore_js_1.Ignore(ignore, opts, cwd)
         : ignore;
 /**
  * basic walking utilities that all the glob walker types use
@@ -36,7 +36,7 @@ class GlobUtil {
         this.#sep = !opts.posix && opts.platform === 'win32' ? '\\' : '/';
         this.includeChildMatches = opts.includeChildMatches !== false;
         if (opts.ignore || !this.includeChildMatches) {
-            this.#ignore = makeIgnore(opts.ignore ?? [], opts);
+            this.#ignore = makeIgnore(opts.ignore ?? [], opts, path);
             if (!this.includeChildMatches &&
                 typeof this.#ignore.add !== 'function') {
                 const m = 'cannot ignore child matches, ignore lacks add() method.';
