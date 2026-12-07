@@ -32,7 +32,8 @@ for (const locale of ['en', 'zh-CN', 'zh-TW']) test(`R2-01: typing during format
     const newer = await getEditorText(page)
     expect(newer).toContain('QA-NEWER-EDIT')
     release()
-    await expect(page.locator('[data-shared="tooltipPopup"]')).toContainText(locale === 'en' ? 'Your edits were kept.' : locale === 'zh-CN' ? '已取消本次格式化并保留你的编辑' : '已取消本次格式化並保留你的編輯')
+    const keptMessage = locale === 'en' ? 'Your edits were kept.' : locale === 'zh-CN' ? '已取消本次格式化并保留你的编辑' : '已取消本次格式化並保留你的編輯'
+    await expect(page.locator('[data-shared="tooltipPopup"]').filter({ hasText: keptMessage })).toBeVisible()
     expect(await getEditorText(page)).toBe(newer)
     await saveCurrentFile(page, path, 'QA-NEWER-EDIT')
     expect(await readSavedFile(page, path)).toBe(newer)
