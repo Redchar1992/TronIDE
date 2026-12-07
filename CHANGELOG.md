@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.4.0] - 2026-12-04
+## [2.4.0] - 2026-12-08
 
 v2.4.0 includes the changes originally planned for v2.3.3, which was not released separately. The in-app Release Notes combine both versions under v2.4.0.
 

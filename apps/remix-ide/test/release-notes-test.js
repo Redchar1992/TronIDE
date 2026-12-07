@@ -52,10 +52,10 @@ test('v2.4.0 merges the unreleased v2.3.3 without a separate published entry', f
   var current = releases[0]
   t.equal(current.version, '2.4.0', 'the newest entry is v2.4.0')
   t.equal(current.version, require(path.join(root, 'package.json')).version, 'the notes match the running package version')
-  t.equal(current.date, '2026-12-04', 'the confirmed publication date is shown')
+  t.equal(current.date, '2026-12-08', 'the confirmed publication date is shown')
   for (const locale of ['zh-CN', 'zh-TW']) {
     const dateCopy = JSON.parse(fs.readFileSync(path.join(path.dirname(sourcePath), 'locales', locale + '.json'), 'utf8'))
-    t.equal(dateCopy[current.date], '2026 年 12 月 4 日', locale + ' shows the confirmed publication date')
+    t.equal(dateCopy[current.date], '2026 年 12 月 8 日', locale + ' shows the confirmed publication date')
   }
   t.equal(current.tag, 'Current', 'the merged entry opens by default')
   t.equal(releases.filter(release => release.tag === 'Current').length, 1, 'there is only one current entry')
