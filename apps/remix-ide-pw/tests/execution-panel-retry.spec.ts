@@ -10,7 +10,7 @@ for (const [chunk, card, ready] of [
     await blockCompilerSources(page)
     let blocked = true
     const requests: string[] = []
-    await page.route(new RegExp('/' + chunk + '[.][^/]*\\.js'), route => {
+    await page.route(url => new RegExp('/' + chunk + '(?:[.][a-f0-9]+)?[.]js$').test(url.pathname), route => {
       requests.push(route.request().url())
       return blocked ? route.abort('failed') : route.continue()
     })

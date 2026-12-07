@@ -107,8 +107,11 @@ for (const kind of ['file', 'folder', 'workspace']) {
     expect(await read(page, 'default_workspace', path)).not.toBeNull()
     const renamed = kind === 'file' ? path.replace('rename-dirty.txt', 'renamed-dirty.txt') : kind === 'folder' ? path.replace('contracts/', 'renamed-contracts/') : path
     expect(await read(page, kind === 'workspace' ? 'renamed-core-workspace' : 'default_workspace', renamed)).toBeNull()
-    const modal = page.locator('[data-id="modalDialogContainer"]')
-    if (await modal.isVisible()) await modal.getByRole('button', { name: /^(OK|Close)$/ }).click()
+    if (kind !== 'workspace') {
+      const modal = page.locator('[data-id="default_workspaceModalDialogContainer-react"]')
+      await modal.getByRole('button', { name: /^(OK|Close)$/i }).click()
+      await expect(modal).toBeHidden()
+    }
     await page.locator('[data-id="workspaceStorageStatusRetry"]').click()
     await page.evaluate(() => (window as any).tronideWorkspaceStorage.whenIdle())
     await page.reload({ waitUntil: 'domcontentloaded' })

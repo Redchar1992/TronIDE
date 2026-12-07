@@ -1,5 +1,5 @@
 import { expect, Page, Route, test } from '@playwright/test'
-import { gotoHome, readSavedFile, seedGithubBffSession, treeItem } from './helpers'
+import { getEditorText, gotoHome, readSavedFile, seedGithubBffSession, treeItem } from './helpers'
 
 const INSTALL_URL = 'https://github.com/apps/tronide-bff-test/installations/new'
 const SELECTED_FILE_CONTENT = '# selected repository\n\nUnicode: héllo 日本語 🌍\n'
@@ -114,7 +114,8 @@ test.describe('GitHub App repository access smoke', () => {
 
     await importGithubFile(page, 'https://github.com/Redchar1992/TemplateTest/blob/main/smoke/selected.md')
 
-    await expect(page.locator(treeItem('github/Redchar1992/TemplateTest/smoke/selected.md'))).toBeVisible({ timeout: 10_000 })
+    // Import opens the file; nested folders need not be expanded in the explorer.
+    await expect.poll(() => getEditorText(page)).toBe(SELECTED_FILE_CONTENT)
     await expect.poll(() => readSavedFile(page, 'github/Redchar1992/TemplateTest/smoke/selected.md')).toBe(SELECTED_FILE_CONTENT)
     expect(counts.selectedContents).toBe(1)
     expect(counts.repositoryAccess).toBe(0)
